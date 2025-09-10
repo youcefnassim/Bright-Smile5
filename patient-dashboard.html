@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Patient - Bright Smile | Tableau de Bord</title>
+    <meta name="description" content="Espace personnel patient - Gérez vos rendez-vous, consultez votre dossier médical et communiquez avec votre dentiste.">
+    
+    <link rel="stylesheet" href="public-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Navigation Helper -->
+    <script src="navigation-helper.js" defer></script>
+    <!-- API Integration -->
+    <script src="api-config.js" defer></script>
+    <script src="api-client.js" defer></script>
+    
+    <style>
+        .patient-dashboard {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000000 0%, #333333 50%, #666666 100%);
+            padding: 20px 0;
+        }
+        
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .dashboard-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .patient-welcome {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .patient-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #000000, #333333);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .patient-info h1 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 2rem;
+        }
+        
+        .patient-info p {
+            margin: 0;
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .dashboard-actions {
+            margin-left: auto;
+        }
+        
+        .logout-btn {
+            background: #000000;
+            color: white;
+            border: 2px solid #333333;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: #333333;
+            border-color: #666666;
+            transform: translateY(-2px);
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .card-icon.appointments {
+            background: linear-gradient(135deg, #000000, #333333);
+        }
+        
+        .card-icon.medical {
+            background: linear-gradient(135deg, #333333, #666666);
+        }
+        
+        .card-icon.prescriptions {
+            background: linear-gradient(135deg, #666666, #999999);
+        }
+        
+        .card-icon.messages {
+            background: linear-gradient(135deg, #999999, #cccccc);
+        }
+        
+        .card-title {
+            margin: 0;
+            color: #333;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .card-content {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .appointment-date {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .appointment-time {
+            color: #333333;
+            font-weight: 500;
+        }
+        
+        .btn-primary-small {
+            background: linear-gradient(135deg, #000000, #333333);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .quick-actions {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .quick-actions h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+            font-size: 1.3rem;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #000000, #333333);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #333333, #666666);
+        }
+        
+        .action-btn.tertiary {
+            background: linear-gradient(135deg, #666666, #999999);
+        }
+        
+        /* Black and white styling for active navigation */
+        .nav-menu li a.active {
+            color: #000 !important;
+            background: #fff;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-weight: 600;
+        }
+        
+        .nav-menu li a.active:hover {
+            color: #333 !important;
+            background: #f8f9fa;
+        }
+        
+        /* Ensure mobile menu toggle is visible */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .patient-welcome {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .dashboard-actions {
+                margin-left: 0;
+                margin-top: 20px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .mobile-menu-toggle {
+                display: block;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+            
+            .nav-menu.active {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                z-index: 1000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="index-public.html" class="logo">
+                <img src="logo.jpg" alt="Bright Smile" class="logo-img">
+            </a>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="index-public.html">Accueil</a></li>
+                    <li><a href="Espace medecin/services-public.html">Services</a></li>
+                    <li><a href="index-public.html#apropos">À Propos</a></li>
+                    <li><a href="doctor-profile.html">Dentiste</a></li>
+                    <li><a href="index-public.html#temoignages">Témoignages</a></li>
+                    <li><a href="index-public.html#galerie">Galerie</a></li>
+                    <li><a href="blog-public.html">Blog</a></li>
+                    <li><a href="#espace-patient" class="active">Espace Patient</a></li>
+                    <li><a href="index-public.html#contact">Contact</a></li>
+                    <li class="mobile-only"><a href="rendez-vous.html" class="mobile-cta-button">
+                        <i class="fas fa-calendar-alt"></i>
+                        Prendre un rendez-vous
+                    </a></li>
+                    <li class="mobile-only"><a href="Espace medecin/espace-medecin.html" class="mobile-doctor-login">
+                        <i class="fas fa-user-md"></i>
+                        Espace Médecin
+                    </a></li>
+                </ul>
+            </nav>
+            
+            <div class="header-actions">
+                <div class="access-dropdown">
+                    <button class="access-toggle">
+                        <i class="fas fa-user"></i>
+                        <span>Mon Compte</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user-cog"></i>
+                            <span>Mon Profil</span>
+                        </a>
+                        <a href="index-public.html" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Déconnexion</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="mobile-menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Patient Dashboard -->
+    <div class="patient-dashboard">
+        <div class="dashboard-container">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <div class="patient-welcome">
+                    <div class="patient-avatar">JD</div>
+                    <div class="patient-info">
+                        <h1>Bienvenue, John Doe</h1>
+                        <p>Patient depuis le 15 janvier 2024</p>
+                    </div>
+                    <div class="dashboard-actions">
+                        <a href="index-public.html" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Mes Rendez-vous -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div class="card-icon appointments">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h3 class="card-title">Mes Rendez-vous</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="appointment-item">
+                            <div>
+                                <div class="appointment-date">25 Janvier 2024</div>
+                                <div class="appointment-time">14:30</div>
+                            </div>
+                            <a href="rendez-vous.html" class="btn-primary-small">Modifier</a>
+                        </div>
+                        <div class="appointment-item">
+                            <div>
+                                <div class="appointment-date">15 Février 2024</div>
+                                <div class="appointment-time">10:00</div>
+                            </div>
+                            <a href="rendez-vous.html" class="btn-primary-small">Modifier</a>
+                        </div>
+                        <a href="rendez-vous.html" class="btn-primary-small" style="margin-top: 15px; display: inline-block;">
+                            <i class="fas fa-plus"></i> Nouveau RDV
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Dossier Médical -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div class="card-icon medical">
+                            <i class="fas fa-file-medical"></i>
+                        </div>
+                        <h3 class="card-title">Dossier Médical</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Consultez votre historique médical, vos traitements et vos radiographies.</p>
+                        <ul style="list-style: none; padding: 0; margin: 15px 0;">
+                            <li style="padding: 8px 0; border-bottom: 1px solid #eee;">
+                                <i class="fas fa-tooth" style="color: #333333; margin-right: 10px;"></i>
+                                Détartrage - 10 Jan 2024
+                            </li>
+                            <li style="padding: 8px 0; border-bottom: 1px solid #eee;">
+                                <i class="fas fa-x-ray" style="color: #333333; margin-right: 10px;"></i>
+                                Radiographie - 5 Jan 2024
+                            </li>
+                        </ul>
+                        <button class="btn-primary-small">
+                            <i class="fas fa-eye"></i> Voir tout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ordonnances -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div class="card-icon prescriptions">
+                            <i class="fas fa-prescription-bottle"></i>
+                        </div>
+                        <h3 class="card-title">Mes Ordonnances</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Accédez à vos ordonnances et recommandations de soins.</p>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <strong>Dernière ordonnance</strong><br>
+                            <small style="color: #666;">Bain de bouche antiseptique - 10 Jan 2024</small>
+                        </div>
+                        <button class="btn-primary-small">
+                            <i class="fas fa-download"></i> Télécharger
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div class="card-icon messages">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3 class="card-title">Messages</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>Communiquez directement avec votre dentiste.</p>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                            <strong>Dr. Ayad Soumia</strong><br>
+                            <small style="color: #666;">Rappel: Brossage 3 fois par jour</small>
+                        </div>
+                        <button class="btn-primary-small">
+                            <i class="fas fa-reply"></i> Répondre
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3>Actions Rapides</h3>
+                <div class="action-buttons">
+                    <a href="rendez-vous.html" class="action-btn">
+                        <i class="fas fa-calendar-plus"></i>
+                        Prendre RDV
+                    </a>
+                    <a href="index-public.html#contact" class="action-btn secondary">
+                        <i class="fas fa-phone"></i>
+                        Nous Contacter
+                    </a>
+                    <a href="Espace medecin/services-public.html" class="action-btn tertiary">
+                        <i class="fas fa-tooth"></i>
+                        Nos Services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="public-script.js"></script>
+    <script src="patient-dashboard-backend.js"></script>
+</body>
+</html>
